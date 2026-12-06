@@ -25,6 +25,11 @@
 # - Else, it's to the left,
 #   - go all the way right, then down to row 0.
 # - The whole time we must keep the invariants above.
+
+
+# TODO: NOTE: If we're facing East, go vertical first, then horizontal.
+# If we're facing vertical, go East once, now we're facing east.
+
 # ----
 
 import util_afford
@@ -104,19 +109,21 @@ def _seek_apples(initial_apple_pos: tuple[int, int]):
 
 		facing = _move_to_next_apple(apple_pos, facing)
 
+		quick_print("facing:", facing)
+
 		if not util_snake.at_apple(apple_pos):
 			util_exceptions.throw("_move_to_next_apple missed an apple")
 
 		apple_pos = measure() # type: ignore
 		snake_length += 1
 
-		# print("BITE!")
+		quick_print("next apple:", apple_pos)
 
 		# Move past the apple to collect it
 		# util_snake.zig()
 
 
-	# print("LENGTH!")
+	quick_print("LENGTH!")
 
 	while util_snake.zig():
 		continue
@@ -133,18 +140,43 @@ def _move_to_next_apple(apple_pos: tuple[int, int], facing: Direction) -> Direct
 
 	apple_x, apple_y = apple_pos
 
+	# Bottom row
 	if (apple_y == 0):
+		quick_print("apple bottom row")
 		return _apple_bottom_jeans(apple_x, facing)
 
+	# Apple is behind, go home
 	if (apple_x < get_pos_x()):
+		quick_print("go back home")
 		facing = _apple_bottom_jeans(0, facing)
 
-	# Now apple_x >= x
+	# Now apple_x >= x pos
+
 	x = get_pos_x()
+	y = get_pos_y()
+
+	# Bottom left corner
+	if (x == 0 and y == 0):
+		move(North)
+		facing = North
+
+	# Same column
 	if (apple_x == x):
+		quick_print("same col")
 		return _apple_same_col(apple_pos, facing)
 
-	# Now apple_x > x
+	# One column over
+	if (apple_x == x + 1):
+		quick_print("to the right 1")
+		move(East)
+		return _apple_same_col(apple_pos, East)
+
+	# Apple is to the right more than 1
+	move(East)
+	facing = East
+	x = get_pos_x()
+
+	# We're facing east now, so we can move vertical first, then horizontal
 	y = get_pos_y()
 	if (apple_y < y):
 		for _ in range(y - apple_y):
@@ -154,6 +186,8 @@ def _move_to_next_apple(apple_pos: tuple[int, int], facing: Direction) -> Direct
 	else:
 		for _ in range(apple_y - y):
 			move(North)
+
+	quick_print("move east")
 
 	# Now apple_y == y, and apple_x > x
 	# x = get_pos_x()
@@ -236,6 +270,13 @@ def _move_to_bottom_end() -> bool:
 			return False
 
 	return True
+
+# Logging ----
+def _log(severity: string, message):
+	if (severity == "QUICK"):
+		quick_print(message)
+	elif (severity == "SLOW"):
+		print(message)
 
 # Aliases ----
 
