@@ -94,6 +94,49 @@ def zig() -> bool:
 
 	return
 
+def zig_2() -> Direction:
+
+	end = get_world_size() - 1
+	x, y = get_pos_x(), get_pos_y()
+
+	# Consider corners first
+	if (x == 0 and y == 0):
+		return North
+	if (x == 0 and y == end):
+		return East
+	if (x == end and y == end):
+		return South
+	if (x == end and y == 0):
+		return West
+
+	# Sort of like corners, just above bottom row
+	if (y == 1 and x == 0):
+		return North
+	if (y == 1 and x == end):
+		return South
+
+	# Turn-around on the bottom
+	if (y == 1 and x % 2 == 0):
+		return North
+	if (y == 1 and x % 2 == 1):
+		return East
+
+	# Turn-around on top row
+	if (y == end and x % 2 == 0):
+		return East
+	if (y == end and x % 2 == 1):
+		return South
+
+	# Bottom row not in a corner
+	if (y == 0):
+		return West
+
+	# Normal up and down
+	if (x % 2 == 0):
+		return North
+	else:
+		return South
+
 def at_apple(apple_pos):
 	return _points_are_equal(get_pos(), apple_pos)
 
