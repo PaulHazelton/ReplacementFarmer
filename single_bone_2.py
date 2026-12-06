@@ -107,13 +107,13 @@ def _seek_apples(initial_apple_pos: tuple[int, int]):
 		# print("BITE!")
 
 		# Move past the apple to collect it
-		_zig()
+		util_snake.zig()
 
 		snake_length += 1
 
 	# print("LENGTH!")
 
-	while _zig():
+	while util_snake.zig():
 		continue
 
 	return
@@ -128,7 +128,7 @@ def _move_to_next_apple(apple_pos: tuple[int, int]):
 
 	# Go until we're at a decision_node
 	while get_pos_y() != end:
-		if not _zig():
+		if not util_snake.zig():
 			return
 
 		# We may find an apple on the way to next decision_node
@@ -155,7 +155,7 @@ def _move_to_next_apple(apple_pos: tuple[int, int]):
 		
 	# Normal zig algorithm until apple found or back to decision node
 	while not util_snake.at_apple(apple_pos):
-		if not _zig():
+		if not util_snake.zig():
 			break
 		if get_pos_y() == end:
 			_move_to_next_apple(apple_pos)
@@ -163,53 +163,6 @@ def _move_to_next_apple(apple_pos: tuple[int, int]):
 	
 	return
 
-# Move one cell in the right direction following invariants.
-# Assume that the invariants above have been followed so far.
-# Make no assumptions about starting location
-def _zig() -> bool:
-
-	end = get_world_size() - 1
-	x, y = get_pos_x(), get_pos_y()
-
-	# Consider corners first
-	if (x == 0 and y == 0):
-		return move(North)
-	if (x == 0 and y == end):
-		return move(East)
-	if (x == end and y == end):
-		return move(South)
-	if (x == end and y == 0):
-		return move(West)
-
-	# Sort of like corners, excluding bottom row
-	if (y == 1 and x == 0):
-		return move(North)
-	if (y == 1 and x == end):
-		return move(South)
-
-	# Turn-around on the bottom
-	if (y == 1 and x % 2 == 0):
-		return move(North)
-	if (y == 1 and x % 2 == 1):
-		return move(East)
-
-	# Turn-around on top row
-	if (y == end and x % 2 == 0):
-		return move(East)
-	if (y == end and x % 2 == 1):
-		return move(South)
-
-	# Bottom row not in a corner
-	if (y == 0):
-		return move(West)
-
-	# Normal up and down
-	if (x % 2 == 0):
-		return move(North)
-	else:
-		return move(South)
-
-	return
 
 # Aliases ----
 
