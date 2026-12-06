@@ -96,24 +96,25 @@ def _seek_apples(initial_apple_pos: tuple[int, int]):
 	area = get_world_size()
 	area = area * area
 	threshold_length: int = area // 2
+	facing = North
 
 	apple_pos: tuple[int, int] = initial_apple_pos
 
 	while snake_length < threshold_length:
 
-		_move_to_next_apple(apple_pos)
+		facing = _move_to_next_apple(apple_pos, facing)
 
 		if not util_snake.at_apple(apple_pos):
 			util_exceptions.throw("_move_to_next_apple missed an apple")
 
 		apple_pos = measure() # type: ignore
+		snake_length += 1
 
 		# print("BITE!")
 
 		# Move past the apple to collect it
-		util_snake.zig()
+		# util_snake.zig()
 
-		snake_length += 1
 
 	# print("LENGTH!")
 
@@ -122,50 +123,119 @@ def _seek_apples(initial_apple_pos: tuple[int, int]):
 
 	return
 
-def _move_to_next_apple(apple_pos: tuple[int, int]):
+def _move_to_next_apple(apple_pos: tuple[int, int], facing: Direction) -> Direction:
 
-	# I think this only matters in the rare case that the apple moved directly infront of the snake's path
+	# I think this only matters in the rare case that the apple moved directly in front of the snake's path
 	if util_snake.at_apple(apple_pos):
-		return
+		return facing
 	
 	end = get_world_size() - 1
 
-	# Go until we're at a decision_node
-	while get_pos_y() != end:
-		if not util_snake.zig():
-			return
-
-		# We may find an apple on the way to next decision_node
-		if util_snake.at_apple(apple_pos):
-			return
-
-	# Move right until apple (or 1 before)
 	apple_x, apple_y = apple_pos
-	target_x: int = apple_x
 
-	# We go down on odds, up on evens. Apple will be below us, so if it's in an even, we go down just before
-	if (apple_x % 2 == 0):
-		target_x -= 1
+	if (apple_y == 0):
+		return _apple_bottom_jeans(apple_x, facing)
 
-	# If target is behind us, go around quick
-	if (get_pos_x() > target_x or apple_y == 0):
-		# print("Run home!")
-		target_x = end
+	if (apple_x < get_pos_x()):
+		facing = _apple_bottom_jeans(0, facing)
 
-	# Move right to target (if it's behind us, we just skip to normal zig)
-	while get_pos_x() < target_x:
-		if not move(East):
-			return
-		
-	# Normal zig algorithm until apple found or back to decision node
-	while not util_snake.at_apple(apple_pos):
-		if not util_snake.zig():
-			break
-		if get_pos_y() == end:
-			_move_to_next_apple(apple_pos)
-			return
+	# Now apple_x >= x
+	x = get_pos_x()
+	if (apple_x == x):
+		return _apple_same_col(apple_pos, facing)
+
+	# Now apple_x > x
+	y = get_pos_y()
+	if (apple_y < y):
+		for _ in range(y - apple_y):
+			move(South)
+
+	# apple_y > y
+	else:
+		for _ in range(apple_y - y):
+			move(North)
+
+	# Now apple_y == y, and apple_x > x
+	# x = get_pos_x()
+	for _ in range(apple_x - x):
+		move(East)
+	return East
+
+def _apple_same_col(apple_pos: tuple[int, int], facing: Direction) -> Direction:
+
+	apple_x, apple_y = apple_pos
+	y = get_pos_y()
+
+	# If we can't get move to the apple, go all the way around to 0,0
+	if (facing == North and apple_y < y) or (facing == South and apple_y > y):
+		facing = _apple_bottom_jeans(0, facing)
+
+		# Now we're at 0,0. Move up to apple y
+		while apple_y != get_pos_y():
+			move(North)
+			facing = North
+
+		while apple_x != get_pos_x():
+			move(East)
+			facing = East
+
+		return facing
+
+	# Now, we can move to the apple.
+	if (apple_y < y):
+		for _ in range(y - apple_y):
+			move(South)
+		return South
+
+	# apple_y > y
+	else:
+		for _ in range(apple_y - y):
+			move(North)
+		return North
+
+# Apple most be in row 0
+def _apple_bottom_jeans(apple_x: int, facing: Direction) -> Direction:
+
+	x, y = get_pos_x(), get_pos_y()
+
+	# If we're not in the bottom row, get in the bottom row
+	if (y > 0):
+		_move_to_right_end()
+		_move_to_bottom_end()
+		facing = South
+
+	if (x == apple_x):
+		return facing
+
+	# We're in the bottom row, apple may be to the left or right of snake
+	if (get_pos_x() < apple_x):
+		# Since apple is to the right, and we're in the bottom row,
+		# snake must be shorter than world size.
+		# Just immediately move up, then repeat this algorithm.
+		move(North)
+		return _apple_bottom_jeans(apple_x, North)
+
+	# Now we're in the bottom row, and apple is to the left.
+	while get_pos_x() != apple_x:
+		move(West)
+
+	return West
+
+def _move_to_right_end() -> bool:
 	
-	return
+	while get_pos_x() < get_world_size() - 1:
+		if not move(East):
+			return False
+
+	return True
+
+def _move_to_bottom_end() -> bool:
+	
+	while get_pos_y() > 0:
+		if not move(South):
+			return False
+
+	return True
 
 # Aliases ----
 
