@@ -21,7 +21,7 @@ def _run(target: int):
 	def _setup():
 
 		clear()
-		set_world_size(8)
+		set_world_size(10)
 
 		# Till everything
 		util_traversal.all_cells_multi(till)

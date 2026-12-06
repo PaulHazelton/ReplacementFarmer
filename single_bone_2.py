@@ -45,7 +45,7 @@ def _run(target: int):
 	def _setup():
 
 		clear()
-		set_world_size(12)
+		set_world_size(8)
 
 		# Till everything
 		util_traversal.all_cells_multi(till)
@@ -91,7 +91,7 @@ def _seek_apples(initial_apple_pos: tuple[int, int]):
 	snake_length: int = 1
 	area = get_world_size()
 	area = area * area
-	threshold_length: int = area // 3
+	threshold_length: int = area // 2
 
 	apple_pos: tuple[int, int] = initial_apple_pos
 
