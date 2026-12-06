@@ -54,7 +54,7 @@ def _run(target: int):
 	def _setup():
 
 		clear()
-		set_world_size(8)
+		set_world_size(16)
 
 		# Till everything
 		util_traversal.all_cells_multi(till)
@@ -100,7 +100,7 @@ def _seek_apples(initial_apple_pos: tuple[int, int]):
 	snake_length: int = 1
 	area = get_world_size()
 	area = area * area
-	threshold_length: int = area // 3
+	threshold_length: int = area // 4
 	facing = North
 
 	apple_pos: tuple[int, int] = initial_apple_pos
@@ -159,6 +159,12 @@ def _move_to_next_apple(apple_pos: tuple[int, int], facing: Direction) -> Direct
 
 	x = get_pos_x()
 	y = get_pos_y()
+
+	# If in bottom row, go home first
+	if (y == 0):
+		facing = _move_to_bottom_row(0, facing)
+		if (facing == None):
+			return None
 
 	# Bottom left corner
 	if (x == 0 and y == 0):
@@ -270,6 +276,8 @@ def _move_to_bottom_row(apple_x: int, facing: Direction) -> Direction | None:
 		if not _move_to_bottom_end():
 			return None
 		facing = South
+
+	x, y = get_pos_x(), get_pos_y()
 
 	if (x == apple_x):
 		return facing
